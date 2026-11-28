@@ -144,3 +144,34 @@ def test_history_keeps_75_results_across_failed_save_navigation_retry_and_reload
         expect(page.locator('tbody tr').first).to_contain_text(content)
         expect(page.locator('tbody tr').last).to_contain_text('Archiwalna wiadomość 73')
         expect(page.get_by_role('cell', name='Nieznana data', exact=True)).to_have_count(1)
+
+
+def test_blank_input_shows_error_and_neutral_message_scores_low():
+    with application('scamshield', SERVER, REPO, URL) as url, browser() as b:
+        page = b.new_page(viewport={'width': 1280, 'height': 900})
+        page.goto(url + '/analyze')
+        field = page.get_by_label('Treść wiadomości', exact=True)
+        submit = page.get_by_role('button', name='Sprawdź wiadomość', exact=True)
+        result = page.get_by_label('Wynik analizy')
+        history = "JSON.parse(localStorage.getItem('scamshield.analysisHistory') || '[]').length"
+        # Spaces, tab and newline only: validation error, nothing analyzed or saved.
+        field.fill('   \t\n  ')
+        submit.click()
+        expect(page.locator('#input-error')).to_have_text('Wklej wiadomość lub wybierz przykład poniżej.')
+        expect(field).to_have_attribute('aria-invalid', 'true')
+        expect(result).to_contain_text('Tutaj pojawi się wynik')
+        assert page.evaluate(history) == 0
+        # Neutral message: no signals, only the 8-point baseline, low risk.
+        field.fill('Cześć, będę na obiedzie o 18. Kupię chleb.')
+        submit.click()
+        expect(page.locator('#input-error')).to_have_text('')
+        expect(result).to_contain_text('8/100')
+        expect(result).to_contain_text('Nie wykryto typowych sygnałów oszustwa.')
+        wait_until(page, f'{history} === 1')
+        # Spaces after a result: the old result must not stay next to the error.
+        field.fill('     ')
+        submit.click()
+        expect(page.locator('#input-error')).to_have_text('Wklej wiadomość lub wybierz przykład poniżej.')
+        expect(result).to_contain_text('Tutaj pojawi się wynik')
+        expect(result).not_to_contain_text('8/100')
+        assert page.evaluate(history) == 1
