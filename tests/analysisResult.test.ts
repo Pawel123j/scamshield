@@ -137,6 +137,27 @@ describe("AnalysisResult — kontrakt wyniku", () => {
     expect(result.maskedPreview).toContain("1234");
   });
 
+  it("dopasowanie reguły (wiersz „Dopasowanie:”) nie pokazuje pełnego numeru karty", () => {
+    // REGRESJA: reguła „Nietypowy zapis wiadomości” zapisywała cały ciąg cyfr
+    // w matchedKeywords. Ten tekst jest renderowany pod wskaźnikiem w wyniku
+    // i — po zapisie w historii — przy każdym ponownym wejściu na /history.
+    const result = analyzeMessage("SMS", "Kurier: dopłać 2 zł kartą 4111 1111 1111 1234");
+    const keywords = result.indicators.flatMap((indicator) => indicator.matchedKeywords ?? []);
+
+    expect(keywords.join(" ")).not.toContain("4111 1111 1111");
+    expect(keywords).toContain("**** **** **** 1234");
+    // Maskowanie dotyczy tylko wyświetlanego tekstu, nie punktacji.
+    expect(result.indicators.map((indicator) => indicator.id)).toContain("suspicious-formatting");
+  });
+
+  it("dziewięciocyfrowy numer telefonu nie jest maskowany (jak w podglądzie)", () => {
+    const result = analyzeMessage("SMS", "Oddzwoń na 600 700 800");
+    const keywords = result.indicators.flatMap((indicator) => indicator.matchedKeywords ?? []);
+
+    expect(keywords.some((keyword) => keyword.includes("600 700 800"))).toBe(true);
+    expect(result.preview).toContain("600 700 800");
+  });
+
   it("podgląd jest przycinany do 160 znaków", () => {
     const result = analyzeMessage("SMS", "słowo ".repeat(200));
 

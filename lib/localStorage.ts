@@ -189,9 +189,9 @@ function normalizeAnalysisItem(item: Record<string, unknown>): AnalysisResult | 
       severity: normalizeLevel(indicator.severity),
       category: normalizeCategory(indicator.category),
       matchedKeywords: Array.isArray(indicator.matchedKeywords)
-        ? indicator.matchedKeywords.map((keyword) => String(keyword))
+        ? indicator.matchedKeywords.map((keyword) => maskSensitiveNumbers(String(keyword)))
         : Array.isArray(indicator.matchedTerms)
-          ? indicator.matchedTerms.map((keyword) => String(keyword))
+          ? indicator.matchedTerms.map((keyword) => maskSensitiveNumbers(String(keyword)))
           : []
     }));
 
@@ -204,8 +204,10 @@ function normalizeAnalysisItem(item: Record<string, unknown>): AnalysisResult | 
     createdAt: String(item.createdAt),
     messageType: item.messageType as AnalysisResult["messageType"],
     originalText,
-    preview: String(item.preview ?? buildPreviewFallback(originalText)),
-    maskedPreview: String(item.maskedPreview ?? item.preview ?? buildPreviewFallback(originalText)),
+    // Zapisany podgląd też jest maskowany: wersja bcfe3c5 zapisywała `preview`
+    // bez maskowania. maskSensitiveNumbers nie zmienia już zamaskowanego tekstu.
+    preview: maskSensitiveNumbers(String(item.preview ?? buildPreviewFallback(originalText))),
+    maskedPreview: maskSensitiveNumbers(String(item.maskedPreview ?? item.preview ?? buildPreviewFallback(originalText))),
     score,
     level: normalizeLevel(item.level),
     dominantCategory: normalizeCategory(item.dominantCategory),
