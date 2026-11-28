@@ -38,7 +38,12 @@ export default function AnalyzePage() {
   }, [result]);
 
   const runAnalysis = (type: MessageType, content: string) => {
-    if (!content.trim()) { setError("Wklej wiadomość lub wybierz przykład poniżej."); return; }
+    if (!content.trim()) {
+      // Like "Wyczyść": no text, no result. The previous result stays in history.
+      setResult(null);
+      setError("Wklej wiadomość lub wybierz przykład poniżej.");
+      return;
+    }
     setError("");
     const analysis = analyzeMessage(type, content);
     setResult(analysis);

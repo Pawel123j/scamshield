@@ -81,6 +81,16 @@ describe("scam analysis engine", () => {
     expect(result.indicators).toHaveLength(0);
   });
 
+  it("scores a neutral message with the 8-point no-signal baseline", () => {
+    const result = analyzeMessage("SMS", "Cześć, będę na obiedzie o 18. Kupię chleb.");
+
+    expect(result.indicators).toHaveLength(0);
+    expect(result.scoringBreakdown).toEqual([{ label: "Nie wykryto głównych sygnałów ostrzegawczych", points: 8 }]);
+    expect(result.score).toBe(8);
+    expect(result.level).toBe("low");
+    expect(result.dominantCategory).toBe("safe_message");
+  });
+
   it("caps scoring at 100 for very risky messages", () => {
     const result = analyzeMessage(
       "Bank message",
