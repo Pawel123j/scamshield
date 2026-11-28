@@ -206,3 +206,25 @@ def test_blank_input_shows_error_and_neutral_message_scores_low():
         expect(result).to_contain_text('Tutaj pojawi się wynik')
         expect(result).not_to_contain_text('8/100')
         assert page.evaluate(history) == 1
+
+
+def test_scenario_simulator_reports_different_feedback_for_two_choices():
+    with application('scamshield', SERVER, REPO, URL) as url, browser() as b:
+        for choice, feedback, score in [('Dangerous', 'Correct', '1'), ('Safe', 'Correct answer: Dangerous', '0')]:
+            context = b.new_context(viewport={'width': 1280, 'height': 900})
+            page = context.new_page()
+            page.goto(url + '/scenario-simulator')
+            expect(page.get_by_text('Scenario 1/', exact=False)).to_be_visible()
+            button = page.get_by_role('button', name=choice, exact=True)
+            button.focus()
+            page.keyboard.press('Enter')
+            status = page.get_by_role('status')
+            # The feedback is announced and uses the same label as the buttons.
+            expect(status).to_contain_text(feedback)
+            expect(status).not_to_contain_text('dangerous')
+            expect(button).to_have_attribute('aria-pressed', 'true')
+            others = [o for o in ('Safe', 'Suspicious', 'Dangerous') if o != choice]
+            for other in others:
+                expect(page.get_by_role('button', name=other, exact=True)).to_have_attribute('aria-pressed', 'false')
+            expect(page.get_by_text('Best local score', exact=True).locator('xpath=following-sibling::p')).to_have_text(score)
+            context.close()

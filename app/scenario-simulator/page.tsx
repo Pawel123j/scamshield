@@ -20,6 +20,7 @@ export default function ScenarioSimulatorPage() {
   const scenario = scamScenarios[currentIndex];
   const answered = selected !== null;
   const isCorrect = selected === scenario.correctAnswer;
+  const correctLabel = answerOptions.find((option) => option.value === scenario.correctAnswer)?.label ?? scenario.correctAnswer;
 
   const progress = useMemo(() => Math.round(((currentIndex + 1) / scamScenarios.length) * 100), [currentIndex]);
 
@@ -77,6 +78,7 @@ export default function ScenarioSimulatorPage() {
                 key={option.value}
                 type="button"
                 onClick={() => chooseAnswer(option.value)}
+                aria-pressed={selected === option.value}
                 className={cn(
                   "min-h-14 rounded-2xl border px-5 py-3 font-black transition focus:outline-hidden focus:ring-4 focus:ring-teal-200",
                   selected === option.value ? "border-tealguard bg-tealguard text-white" : "border-teal-100 bg-white text-ink hover:bg-teal-50"
@@ -87,10 +89,12 @@ export default function ScenarioSimulatorPage() {
             ))}
           </div>
 
+          {/* Always mounted so screen readers announce the feedback when it appears. */}
+          <div role="status">
           {answered && (
             <div className={cn("mt-6 rounded-3xl border p-5", isCorrect ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50")}>
               <p className={cn("text-xl font-black", isCorrect ? "text-emerald-800" : "text-amber-900")}>
-                {isCorrect ? "Correct" : `Correct answer: ${scenario.correctAnswer}`}
+                {isCorrect ? "Correct" : `Correct answer: ${correctLabel}`}
               </p>
               <p className="mt-2 leading-7 text-slate-700">{scenario.explanation}</p>
               <button
@@ -102,6 +106,7 @@ export default function ScenarioSimulatorPage() {
               </button>
             </div>
           )}
+          </div>
         </div>
 
         <aside className="rounded-3xl border border-teal-100 bg-white p-6 shadow-soft">
