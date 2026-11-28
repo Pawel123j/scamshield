@@ -46,8 +46,8 @@ export default function FamilyHelpPage() {
         </p>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
-        <section className="rounded-3xl border border-teal-100 bg-white p-6 shadow-soft">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+        <section className="min-w-0 rounded-3xl border border-teal-100 bg-white p-6 shadow-soft">
           <div className="space-y-5">
             <label className="block">
               <span className="text-sm font-black text-ink">What happened?</span>
@@ -70,7 +70,7 @@ export default function FamilyHelpPage() {
               />
             </label>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="text-sm font-black text-ink">Trusted contact</span>
                 <select
@@ -130,8 +130,8 @@ export default function FamilyHelpPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-teal-100 bg-white p-6 shadow-soft">
-          <div className="flex items-start gap-3">
+        <section className="min-w-0 rounded-3xl border border-teal-100 bg-white p-6 shadow-soft">
+          <div className="flex flex-col items-start gap-3 sm:flex-row">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-tealguard">
               <Sparkles aria-hidden="true" size={24} />
             </span>

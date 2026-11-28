@@ -17,7 +17,7 @@ interface NavbarProps {
 export function Navbar({ seniorMode, setSeniorMode, darkMode, setDarkMode, onOpenMenu }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-teal-100 bg-white/92 backdrop-blur-sm">
-      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Logo />
 
         <div className="hidden items-center gap-3 md:flex">
