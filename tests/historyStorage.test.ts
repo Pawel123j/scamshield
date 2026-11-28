@@ -67,6 +67,48 @@ describe("readAnalysisHistory — zapisy ze starszych wersji", () => {
     expect(item.maskedPreview).toContain("1234");
   });
 
+  it("maskuje numer w zapisanym podglądzie i dopasowaniu przy ponownym odczycie", () => {
+    // REGRESJA: wersja bcfe3c5 zapisywała `preview` bez maskowania i bez
+    // `maskedPreview`; obecna wersja do tej poprawki zapisywała pełny numer
+    // w matchedKeywords. Odczyt historii przekazywał oba pola dalej surowe,
+    // więc numer był widoczny w tabeli /history, w szczegółach i w PDF-ie.
+    seed([
+      {
+        id: "legacy-preview",
+        createdAt: "2026-05-16T12:00:00.000Z",
+        messageType: "SMS",
+        score: 55,
+        originalText: "Potwierdź kartę 4111 1111 1111 1234",
+        preview: "Potwierdź kartę 4111 1111 1111 1234",
+        indicators: [{ id: "suspicious-formatting", label: "Nietypowy zapis", points: 10, matchedKeywords: ["4111 1111 1111 1234"] }]
+      }
+    ]);
+
+    const [item] = readAnalysisHistory();
+
+    expect(item.preview).toBe("Potwierdź kartę **** **** **** 1234");
+    expect(item.maskedPreview).toBe("Potwierdź kartę **** **** **** 1234");
+    expect(item.indicators[0].matchedKeywords).toEqual(["**** **** **** 1234"]);
+  });
+
+  it("nie zmienia już zamaskowanego podglądu ani zwykłego tekstu", () => {
+    seed([
+      {
+        id: "current",
+        createdAt: "2026-11-28T10:00:00.000Z",
+        messageType: "SMS",
+        score: 8,
+        preview: "Kod pocztowy 00-950, tel. 600 700 800, karta **** **** **** 1234",
+        maskedPreview: "Kod pocztowy 00-950, tel. 600 700 800, karta **** **** **** 1234"
+      }
+    ]);
+
+    const [item] = readAnalysisHistory();
+
+    expect(item.preview).toBe("Kod pocztowy 00-950, tel. 600 700 800, karta **** **** **** 1234");
+    expect(item.maskedPreview).toBe(item.preview);
+  });
+
   it("przenosi stare nazwy pól na obecne", () => {
     seed([
       {

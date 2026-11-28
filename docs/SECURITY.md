@@ -13,7 +13,7 @@ Users should not enter:
 - bank authorization codes,
 - private recovery phrases.
 
-The app masks sensitive-looking long numbers in previews, but users should still avoid entering secrets.
+The app masks digit runs of 10 or more digits (keeping the last four) everywhere a result is shown: the preview, the "Dopasowanie" (matched text) line under each signal, the history tables and the PDF export. History records are masked again when they are read back, so records saved by older versions are covered too. Shorter numbers, such as a 9-digit phone number, are shown unchanged. The full message is still kept unmasked in LocalStorage as `originalText` (see below), so users should still avoid entering secrets.
 
 ## LocalStorage Limitations
 

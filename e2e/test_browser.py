@@ -144,3 +144,34 @@ def test_history_keeps_75_results_across_failed_save_navigation_retry_and_reload
         expect(page.locator('tbody tr').first).to_contain_text(content)
         expect(page.locator('tbody tr').last).to_contain_text('Archiwalna wiadomość 73')
         expect(page.get_by_role('cell', name='Nieznana data', exact=True)).to_have_count(1)
+
+
+def test_history_masks_fictional_card_number_after_reentry_and_reload():
+    card = '4111 1111 1111 1234'  # synthetic test number, not a real card
+    with application('scamshield', SERVER, REPO, URL) as url, browser() as b:
+        page = b.new_page(viewport={'width': 1280, 'height': 900})
+        page.goto(url + '/analyze')
+        page.get_by_label('Treść wiadomości', exact=True).fill(f'Kurier: dopłać 2 zł kartą {card}')
+        page.get_by_role('button', name='Sprawdź wiadomość', exact=True).click()
+        result = page.get_by_label('Wynik analizy')
+        expect(result).to_contain_text('Dopasowanie: **** **** **** 1234')
+        expect(result).not_to_contain_text('4111 1111 1111')
+        # Client-side re-entry (shared tab memory), then a reload from localStorage.
+        page.get_by_role('link', name='Historia', exact=True).click()
+        main = page.locator('main')
+        expect(page.locator('tbody tr')).to_have_count(1)
+        expect(main).to_contain_text('**** **** **** 1234')
+        expect(main).not_to_contain_text('4111 1111 1111')
+        page.reload()
+        expect(page.locator('tbody tr')).to_have_count(1)
+        expect(main).to_contain_text('**** **** **** 1234')
+        expect(main).not_to_contain_text('4111 1111 1111')
+        # Records written by version bcfe3c5 stored `preview` unmasked.
+        page.evaluate("""(card) => localStorage.setItem('scamshield.analysisHistory', JSON.stringify([{
+            id: 'legacy-bcfe3c5', createdAt: '2026-05-16T12:00:00.000Z', messageType: 'SMS', score: 55,
+            level: 'medium', originalText: `Potwierdź kartę ${card}`, preview: `Potwierdź kartę ${card}`,
+            indicators: [{id: 'suspicious-formatting', label: 'Nietypowy zapis', points: 10, matchedKeywords: [card]}]
+        }]))""", card)
+        page.reload()
+        expect(page.locator('tbody tr').first).to_contain_text('Potwierdź kartę **** **** **** 1234')
+        expect(main).not_to_contain_text('4111 1111 1111')

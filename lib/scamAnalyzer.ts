@@ -262,7 +262,9 @@ function findMatches(text: string, patterns: RegExp[]) {
   patterns.forEach((pattern) => {
     const result = text.match(pattern);
     if (result?.[0]) {
-      matches.add(result[0]);
+      // Dopasowanie jest wyświetlane („Dopasowanie: …”) i zapisywane w historii,
+      // więc obowiązuje je to samo maskowanie co podgląd.
+      matches.add(maskSensitiveNumbers(result[0]));
     }
   });
 
