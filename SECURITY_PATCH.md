@@ -15,3 +15,11 @@ On this evidence, the review deadline was renewed from 2026-11-18 to **2026-12-1
 The 2026-11-16 raw audit found GHSA-g3hv-75wg-m249 in minimatch 10.2.6 through typescript-eslint. A targeted `@typescript-eslint/typescript-estree` override uses fixed minimatch 11.0.1; older minimatch 3 consumers remain unchanged. This major override requires lint/typecheck/build compatibility checks. The security gate now rejects unmitigated findings at every reported severity, including low/moderate.
 
 Final local verification on 2026-11-16: clean npm ci, lint, typecheck, 71 Vitest cases, production Next.js build and three sandboxed Chromium browser scenarios passed. Raw npm audit: zero known advisories; patched-parser verification and attack/compatibility checks passed independently of that feed result. These are dated observations, not a future guarantee.
+
+## 2026-11-29: advisory withdrawn; deadline scoped to the exception
+
+- GitHub Advisory Database: GHSA-vfj7-8cjw-p6xm (CVE-2026-93687) is marked **withdrawn on 2026-10-23** as "not a practically exploitable vulnerability"; patched versions: none. This explains why the raw `npm audit` has reported zero advisories since then.
+- Registry: `braces` latest is still 3.0.3, and `micromatch@4.0.8` still requires `^3.0.3`. Installed paths: `patch-package` → `find-yarn-workspace-root` → `micromatch`, and `eslint-config-next` → `@next/eslint-plugin-next` → `fast-glob@3.3.1` → `micromatch`. Removing `patch-package` alone would not remove braces. Both paths are build/lint tooling with configuration patterns, not user input.
+- The gate checked the date unconditionally, so from 2026-12-17 every CI run would have failed while the audit reports nothing. The date now applies only to the audit exception: if the advisory is reported again after 2026-12-16, the gate fails until it is reviewed. Before the deadline, a reported advisory is accepted only with the verified patch.
+- Unchanged: the patch, its SHA-256 and version checks, the attack and compatibility regressions on every run, and failure on any other low/moderate/high/critical advisory or an unavailable audit. `tests/securityGate.test.ts` runs the real gate with a frozen date and a fake audit for each of these cases.
+- Removing the patch is a separate decision: it would be safe for the withdrawn advisory, but the depth limit is kept as defense in depth.

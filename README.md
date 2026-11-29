@@ -54,7 +54,7 @@ docker run --rm -p 127.0.0.1:3000:3000 scamshield:local
 
 This image runs the Next.js development server for a local demo. CI builds it with the committed dependency patch and checks the real `/analyze` response. It is not a production deployment configuration. Production-build browser tests run separately with `next start`.
 
-The temporary braces parser patch has a review deadline of **2026-12-16**, renewed after upstream and independent code review on 2026-11-16; the security gate fails closed after that date. See [the security record](SECURITY_PATCH.md).
+The braces parser patch stays installed and is verified on every `npm run security:check`. Its audit exception has a review deadline of **2026-12-16** that applies only while `npm audit` reports GHSA-vfj7-8cjw-p6xm; the advisory was withdrawn on 2026-10-23, so the date alone no longer fails the gate. See [the security record](SECURITY_PATCH.md).
 
 ## Limits
 
