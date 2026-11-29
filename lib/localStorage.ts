@@ -78,8 +78,17 @@ export function readAnalysisHistory(): AnalysisResult[] {
     .filter((item): item is AnalysisResult => Boolean(item));
 }
 
+/**
+ * `originalText` is never displayed, but it is the one field that kept the
+ * whole message in LocalStorage, full card numbers and PESEL included. It is
+ * stored with the same masking as the preview.
+ */
+function withMaskedOriginalText(item: AnalysisResult): AnalysisResult {
+  return typeof item.originalText === "string" ? { ...item, originalText: maskSensitiveNumbers(item.originalText) } : item;
+}
+
 export function saveAnalysisHistory(history: AnalysisResult[]) {
-  return setLocalStorageItem(storageKeys.analysisHistory, history.slice(0, ANALYSIS_HISTORY_LIMIT));
+  return setLocalStorageItem(storageKeys.analysisHistory, history.slice(0, ANALYSIS_HISTORY_LIMIT).map(withMaskedOriginalText));
 }
 
 /**
@@ -168,7 +177,7 @@ function normalizeAnalysisItem(item: Record<string, unknown>): AnalysisResult | 
   }
 
   const score = Number(item.score);
-  const originalText = String(item.originalText ?? item.inputText ?? "");
+  const originalText = maskSensitiveNumbers(String(item.originalText ?? item.inputText ?? ""));
   const indicators = Array.isArray(item.indicators)
     ? item.indicators
     : Array.isArray(item.detectedIndicators)
