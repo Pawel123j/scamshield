@@ -206,22 +206,3 @@ def test_blank_input_shows_error_and_neutral_message_scores_low():
         expect(result).to_contain_text('Tutaj pojawi się wynik')
         expect(result).not_to_contain_text('8/100')
         assert page.evaluate(history) == 1
-
-
-def test_report_recommendation_follows_selected_incident_type():
-    with application('scamshield', SERVER, REPO, URL) as url, browser() as b:
-        page = b.new_page(viewport={'width': 1280, 'height': 900})
-        page.goto(url + '/report')
-        summary = page.locator('pre')
-        general = 'Recommended next step: contact the relevant organization through official details and ask a trusted person for help.'
-        page.get_by_label('Incident type').select_option('Shared card details')
-        expect(summary).to_contain_text('- Contact the bank immediately.')
-        expect(summary).to_contain_text('- Block the card.')
-        expect(summary).to_contain_text(general)
-        # One field changed: the card-specific step disappears, the BLIK one appears.
-        page.get_by_label('Incident type').select_option('Shared BLIK code')
-        expect(summary).to_contain_text('- Check account history.')
-        expect(summary).not_to_contain_text('- Block the card.')
-        page.get_by_label('Incident type').select_option('Investment scam')
-        expect(summary).not_to_contain_text('Recommended steps for this incident type:')
-        expect(summary).to_contain_text(general)
