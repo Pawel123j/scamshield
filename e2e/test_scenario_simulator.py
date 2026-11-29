@@ -26,5 +26,7 @@ def test_scenario_simulator_reports_different_feedback_for_two_choices():
             others = [o for o in ('Safe', 'Suspicious', 'Dangerous') if o != choice]
             for other in others:
                 expect(page.get_by_role('button', name=other, exact=True)).to_have_attribute('aria-pressed', 'false')
-            expect(page.get_by_text('Best local score', exact=True).locator('xpath=following-sibling::p')).to_have_text(score)
+            # The score is the large number in the page's side panel (the app sidebar is outside <main>),
+            # located without its label so the test does not depend on the label wording.
+            expect(page.locator('main aside p.text-3xl')).to_have_text(score)
             context.close()
