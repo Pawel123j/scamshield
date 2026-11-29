@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, CheckCircle2 } from "lucide-react";
-import { LessonCard } from "@/components/LessonCard";
+import { LessonCard, lessonOpenButtonId } from "@/components/LessonCard";
 import { lessons } from "@/data/lessons";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { storageKeys } from "@/lib/storage";
@@ -13,6 +13,8 @@ export default function LessonsPage() {
   const [selectedId, setSelectedId] = useState(lessons[0]?.id ?? "");
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const lessonHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusLessonOnOpen = useRef(false);
 
   const selectedLesson = lessons.find((lesson) => lesson.id === selectedId) ?? lessons[0];
   const score = useMemo(() => {
@@ -25,10 +27,38 @@ export default function LessonsPage() {
     }, 0);
   }, [answers, selectedLesson]);
 
+  const focusLessonHeading = () => {
+    const heading = lessonHeadingRef.current;
+    heading?.focus({ preventScroll: true });
+    // scroll-mt keeps the heading clear of the sticky header.
+    heading?.scrollIntoView({ block: "start" });
+  };
+
+  // On narrow screens the lesson is rendered below the whole list, so without
+  // moving focus a keyboard or screen-reader user does not notice it opened.
+  useEffect(() => {
+    if (focusLessonOnOpen.current) {
+      focusLessonOnOpen.current = false;
+      focusLessonHeading();
+    }
+  }, [selectedId]);
+
   const openLesson = (lessonId: string) => {
+    focusLessonOnOpen.current = true;
     setSelectedId(lessonId);
     setAnswers({});
     setSubmitted(false);
+    // Re-opening the lesson that is already shown does not change selectedId.
+    if (lessonId === selectedId) {
+      focusLessonOnOpen.current = false;
+      focusLessonHeading();
+    }
+  };
+
+  const backToList = () => {
+    const button = document.getElementById(lessonOpenButtonId(selectedLesson.id));
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: "center" });
   };
 
   const submitQuiz = () => {
@@ -67,7 +97,9 @@ export default function LessonsPage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="font-bold text-tealguard">{selectedLesson.durationMinutes} min lesson</p>
-                <h2 className="mt-2 text-3xl font-black text-ink">{selectedLesson.title}</h2>
+                <h2 ref={lessonHeadingRef} tabIndex={-1} className="mt-2 scroll-mt-28 text-3xl font-black text-ink focus:outline-hidden focus:ring-4 focus:ring-teal-200">
+                  {selectedLesson.title}
+                </h2>
               </div>
               {progress[selectedLesson.id] && (
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800">
@@ -143,6 +175,14 @@ export default function LessonsPage() {
                   Wynik: {score}/{selectedLesson.quiz.length}. Lekcja została zapisana jako ukończona.
                 </p>
               )}
+
+              <button
+                type="button"
+                onClick={backToList}
+                className="mt-4 inline-flex min-h-12 items-center rounded-2xl px-3 py-2 font-bold text-tealguard underline hover:bg-teal-50 focus:outline-hidden focus:ring-4 focus:ring-teal-200"
+              >
+                Wróć do listy lekcji
+              </button>
             </div>
           </section>
         )}
