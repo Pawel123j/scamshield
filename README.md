@@ -4,7 +4,7 @@ ScamShield Senior is an educational assistant for checking suspicious SMS messag
 
 ## Run it locally
 
-Use Node.js 24, matching CI and Docker. Install the locked dependencies:
+Use Node.js 24 (`engines: >=24 <25`), matching CI and Docker. On another major version `npm ci` prints an `EBADENGINE` warning and continues; treat results from such a run as unverified. Install the locked dependencies:
 
 ```bash
 npm ci
@@ -12,6 +12,15 @@ npm run dev
 ```
 
 Open the local address printed by Next.js and choose **Analizuj** or open `/analyze`. Paste a message, select its type, and run the check. The result explains matched signals and suggested next steps. You can also try a sample message and review saved results at `/history`.
+
+First check that the setup works, with synthetic input on `/analyze`:
+
+| Input in „Treść wiadomości” | Expected result |
+|---|---|
+| only spaces | the error „Wklej wiadomość lub wybierz przykład poniżej.”, no result, nothing saved to history |
+| `Cześć, będę na obiedzie o 18. Kupię chleb.` | `8/100`, low risk, „Nie wykryto typowych sygnałów oszustwa.”, one history entry |
+
+`npm run dev` rewrites `next-env.d.ts` and creates an untracked `AGENTS.md`; `npm run build` regenerates `public/sw.js` with a new cache hash. These local changes are expected; do not commit them unless you mean to.
 
 ![ScamShield mobile analyzer with a Polish analysis result](public/screenshots/mobile-analyzer.png)
 
@@ -45,6 +54,8 @@ python -m playwright install chromium
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium python -m pytest -q e2e
 ```
 
+The tests start `next start` from the existing `.next` folder, so run `npm run build` first. CI uses Python 3.12. Chromium's sandbox must start: run as a non-root user, and on Ubuntu 24.04 allow unprivileged user namespaces (`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, as CI does). Otherwise every test fails at browser launch with "Chromium sandboxing failed".
+
 ## Docker demo
 
 ```bash
@@ -52,7 +63,7 @@ docker build -t scamshield:local .
 docker run --rm -p 127.0.0.1:3000:3000 scamshield:local
 ```
 
-This image runs the Next.js development server for a local demo. CI builds it with the committed dependency patch and checks the real `/analyze` response. It is not a production deployment configuration. Production-build browser tests run separately with `next start`.
+The default target (`runner`) is a multi-stage production image: it runs `npm run build` and serves the standalone output with `node server.js` as the unprivileged `node` user. CI builds the same target with the committed dependency patch and checks the real `/analyze` response. For the development server instead, build with `--target dev`. Production-build browser tests run separately with `next start`. Docker needs a running daemon; it is not required for the steps above.
 
 The braces parser patch stays installed and is verified on every `npm run security:check`. Its audit exception has a review deadline of **2026-12-16** that applies only while `npm audit` reports GHSA-vfj7-8cjw-p6xm; the advisory was withdrawn on 2026-10-23, so the date alone no longer fails the gate. See [the security record](SECURITY_PATCH.md).
 
