@@ -151,13 +151,13 @@ export default function TrustedContactsPage() {
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2 text-sm text-slate-600">
                     {contact.phone && (
-                      <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2">
+                      <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-white px-3 py-2 wrap-anywhere">
                         <Phone aria-hidden="true" size={16} />
                         {contact.phone}
                       </span>
                     )}
                     {contact.email && (
-                      <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2">
+                      <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-white px-3 py-2 wrap-anywhere">
                         <Mail aria-hidden="true" size={16} />
                         {contact.email}
                       </span>
