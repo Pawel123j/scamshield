@@ -2,90 +2,31 @@
 
 import { useMemo, useState } from "react";
 import { AlertTriangle, ClipboardList, CreditCard, Link2, MonitorX, Smartphone, ShieldAlert } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { buildIncidentReport, incidentGuidance, incidentTypes, type IncidentGuidance } from "@/lib/incidentReport";
 
-const guidanceSections = [
-  {
-    title: "If you only received a suspicious message",
-    icon: ShieldAlert,
-    items: [
-      "Do not click links.",
-      "Do not reply.",
-      "Do not provide data.",
-      "Ask a trusted person for help.",
-      "Contact the organization using official contact details."
-    ]
-  },
-  {
-    title: "If you clicked a suspicious link",
-    icon: Link2,
-    items: [
-      "Close the page.",
-      "Do not enter data.",
-      "Change passwords if needed.",
-      "Enable 2FA.",
-      "Scan the device if anything was downloaded.",
-      "Contact the bank if banking data may be at risk."
-    ]
-  },
-  {
-    title: "If you shared card details",
-    icon: CreditCard,
-    items: [
-      "Contact the bank immediately.",
-      "Block the card.",
-      "Check transactions.",
-      "Change online banking password.",
-      "Report the incident."
-    ]
-  },
-  {
-    title: "If you shared a BLIK code",
-    icon: Smartphone,
-    items: ["Contact the bank immediately.", "Check account history.", "Report the fraud attempt."]
-  },
-  {
-    title: "If someone asked to install AnyDesk or TeamViewer",
-    icon: MonitorX,
-    items: [
-      "Disconnect the internet if needed.",
-      "Uninstall the remote access tool.",
-      "Contact the bank.",
-      "Change passwords from another safe device."
-    ]
-  }
-];
+const guidanceIcons: Record<IncidentGuidance["incidentType"], LucideIcon> = {
+  "Suspicious message": ShieldAlert,
+  "Clicked suspicious link": Link2,
+  "Shared card details": CreditCard,
+  "Shared BLIK code": Smartphone,
+  "Remote access request": MonitorX,
+  "Investment scam": ShieldAlert
+};
 
 export default function ReportPage() {
-  const [incidentType, setIncidentType] = useState("Suspicious message");
+  const [incidentType, setIncidentType] = useState<string>(incidentTypes[0]);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [whatHappened, setWhatHappened] = useState("");
   const [dataShared, setDataShared] = useState("");
   const [contact, setContact] = useState("");
   const [actionsTaken, setActionsTaken] = useState("");
 
-  const report = useMemo(() => {
-    return [
-      "ScamShield Senior - incident summary",
-      "",
-      `Incident type: ${incidentType}`,
-      `Date: ${date}`,
-      "",
-      "What happened:",
-      whatHappened.trim() || "Not described yet.",
-      "",
-      "Data shared:",
-      dataShared.trim() || "No data shared or not sure.",
-      "",
-      "Suspicious phone, email or link:",
-      contact.trim() || "Not provided.",
-      "",
-      "Actions already taken:",
-      actionsTaken.trim() || "No actions listed yet.",
-      "",
-      "Recommended next step: contact the relevant organization through official details and ask a trusted person for help."
-    ].join("\n");
-  }, [actionsTaken, contact, dataShared, date, incidentType, whatHappened]);
+  const report = useMemo(
+    () => buildIncidentReport({ incidentType, date, whatHappened, dataShared, contact, actionsTaken }),
+    [actionsTaken, contact, dataShared, date, incidentType, whatHappened]
+  );
 
   return (
     <div className="space-y-8">
@@ -99,8 +40,8 @@ export default function ReportPage() {
       </section>
 
       <section className="grid gap-5 lg:grid-cols-2">
-        {guidanceSections.map((section) => {
-          const Icon = section.icon;
+        {incidentGuidance.map((section) => {
+          const Icon = guidanceIcons[section.incidentType];
 
           return (
             <article key={section.title} className="rounded-3xl border border-teal-100 bg-white p-6 shadow-soft">
@@ -146,12 +87,9 @@ export default function ReportPage() {
                   onChange={(event) => setIncidentType(event.target.value)}
                   className="mt-2 min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 focus:border-tealguard focus:outline-hidden focus:ring-4 focus:ring-teal-200"
                 >
-                  <option>Suspicious message</option>
-                  <option>Clicked suspicious link</option>
-                  <option>Shared card details</option>
-                  <option>Shared BLIK code</option>
-                  <option>Remote access request</option>
-                  <option>Investment scam</option>
+                  {incidentTypes.map((type) => (
+                    <option key={type}>{type}</option>
+                  ))}
                 </select>
               </label>
               <label className="block">
