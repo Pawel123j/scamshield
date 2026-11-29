@@ -14,7 +14,8 @@ export function ChecklistItem({ item, checked, onChange }: ChecklistItemProps) {
   return (
     <label
       className={cn(
-        "flex cursor-pointer gap-4 rounded-3xl border p-5 shadow-soft transition",
+        // The checkbox itself is sr-only, so the card shows keyboard focus.
+        "flex cursor-pointer gap-4 rounded-3xl border p-5 shadow-soft transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-teal-200",
         checked ? "border-emerald-200 bg-emerald-50" : "border-teal-100 bg-white hover:border-teal-300"
       )}
     >
