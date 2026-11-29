@@ -88,7 +88,7 @@ export default function LandingPage() {
               <p className="text-sm font-black uppercase text-tealguard">Example analysis</p>
               <div className="mt-4 rounded-3xl bg-red-50 p-5">
                 <p className="text-sm font-bold text-red-700">High risk</p>
-                <p className="mt-2 text-5xl font-black">82/100</p>
+                <p className="mt-2 text-5xl font-black">82/<wbr />100</p>
                 <div className="mt-4 h-3 rounded-full bg-red-100">
                   <div className="h-3 w-4/5 rounded-full bg-coral" />
                 </div>

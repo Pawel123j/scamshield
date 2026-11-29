@@ -1,6 +1,20 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Tailwind sizes padding, margins and gaps as multiples of --spacing
+     (default 0.25rem), so with text enlarged to 200% every card padding
+     doubled as well and left too little width for the text on a phone.
+     Capped at 4px: identical at the default 16px text size, and with larger
+     text only the text grows, like a browser's "zoom text only". */
+  --spacing: min(0.25rem, 4px);
+  /* Line heights must keep growing with the text. The numeric leading-*
+     utilities are multiples of --spacing by default; these keys take
+     precedence and keep their original rem values (6 = 1.5rem ...). */
+  --leading-6: 1.5rem;
+  --leading-7: 1.75rem;
+  --leading-8: 2rem;
+  --leading-9: 2.25rem;
+
   --shadow-soft: 0 18px 55px rgba(25, 61, 76, 0.12);
   --shadow-focus: 0 0 0 4px rgba(20, 184, 166, 0.22);
 
@@ -47,6 +61,23 @@ body {
   min-height: 100vh;
   background: #f4faf8;
   color: #14211f;
+}
+
+/* Enlarged text (phone or browser font size at 200%) on a narrow screen.
+   break-word breaks a word only when it cannot fit on its own line, so text
+   that fits is never affected. */
+body {
+  overflow-wrap: break-word;
+}
+
+/* Below the sm breakpoint every page grid has one column. A grid item would
+   not shrink below its longest word and pushed that column past the screen.
+   Limited to narrow screens: on wide multi-column grids min-width: 0 changes
+   how fr columns share space. */
+@media (width < 40rem) {
+  .grid > * {
+    min-width: 0;
+  }
 }
 
 button,

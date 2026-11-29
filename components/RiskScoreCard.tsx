@@ -14,7 +14,8 @@ export function RiskScoreCard({ score, level }: RiskScoreCardProps) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm font-bold uppercase text-tealguard">Wynik ryzyka</p>
-          <p className="mt-2 text-5xl font-black text-ink">{score}/100</p>
+          {/* <wbr /> lets the score wrap after "/" when enlarged text does not fit. */}
+          <p className="mt-2 text-5xl font-black text-ink">{score}/<wbr />100</p>
           <p className="mt-1 text-sm font-semibold text-slate-500">Zakres: {getRiskRange(level)}</p>
         </div>
         <RiskBadge level={level} />

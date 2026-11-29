@@ -20,7 +20,7 @@ export function AnalysisResult({ result }: AnalysisResultProps) {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-3">
             <ShieldAlert aria-hidden="true" className="mt-1 shrink-0 text-tealguard" size={24} />
-            <div>
+            <div className="min-w-0">
               <h2 className="text-2xl font-black text-ink">Podsumowanie analizy</h2>
               <p className="mt-2 text-lg font-bold leading-8 text-slate-700">{result.shortSummary}</p>
               <p className="mt-2 leading-7 text-slate-700">{result.detailedExplanation}</p>
@@ -86,7 +86,7 @@ export function AnalysisResult({ result }: AnalysisResultProps) {
         <ol className="mt-4 space-y-3 text-slate-700">
           {result.nextSteps.map((step, index) => (
             <li key={step} className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tealguard text-sm font-black text-white">
+              <span className="flex h-[1.75rem] w-[1.75rem] shrink-0 items-center justify-center rounded-full bg-tealguard text-sm font-black text-white">
                 {index + 1}
               </span>
               <span>{step}</span>
