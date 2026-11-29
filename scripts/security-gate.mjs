@@ -5,8 +5,12 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-// A temporary, tested source patch, not an ignored vulnerability. Any change to
-// the advisory, installed code, version, or review deadline fails this gate.
+// A tested source patch, not an ignored vulnerability. Any change to the
+// installed code or version fails this gate, on every run.
+// The review deadline belongs to the audit exception: it applies only while
+// npm audit reports this advisory. GHSA-vfj7-8cjw-p6xm was withdrawn on
+// 2026-10-23, so the audit does not report it; if it is reported again after
+// the deadline, the gate fails until the exception is reviewed.
 const patchedAdvisory = 'https://github.com/advisories/GHSA-vfj7-8cjw-p6xm';
 const reviewBefore = '2026-12-16';
 const patchedParserSha256 = '0d010535667c2889449adcc0cf596c2db2c61f73c513b96c4a2cf1fd8ad1e018';
@@ -21,7 +25,6 @@ if (report.error || !report.vulnerabilities) throw new Error('Invalid npm audit 
 const checked = new Set();
 function verifyPatchedBraces(node) {
   if (checked.has(node)) return;
-  assert.ok(new Date().toISOString().slice(0, 10) < reviewBefore, 'braces patch needs upstream review');
   const packagePath = join(process.cwd(), node, 'package.json');
   const pkg = JSON.parse(readFileSync(packagePath, 'utf8'));
   assert.equal(pkg.name, 'braces');
@@ -80,6 +83,7 @@ for (const vulnerability of Object.values(report.vulnerabilities)) {
   for (const advisory of vulnerability.via) {
     if (typeof advisory !== 'object' || !['low', 'moderate', 'high', 'critical'].includes(advisory.severity)) continue;
     if (advisory.url === patchedAdvisory && vulnerability.name === 'braces' && vulnerability.nodes.length) {
+      assert.ok(new Date().toISOString().slice(0, 10) < reviewBefore, `npm audit reports ${patchedAdvisory} again: review the braces patch exception against upstream (deadline ${reviewBefore})`);
       for (const node of vulnerability.nodes) verifyPatchedBraces(node);
     } else failures.push(`${advisory.severity}: ${advisory.name}: ${advisory.url}`);
   }
