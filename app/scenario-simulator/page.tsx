@@ -115,12 +115,14 @@ export default function ScenarioSimulatorPage() {
               <Trophy aria-hidden="true" size={24} />
             </span>
             <div>
-              <p className="text-sm font-bold text-tealguard">Best local score</p>
+              {/* A running total: every correct answer adds one, also on a repeated
+                  scenario, until "Reset score". It is not a best score. */}
+              <p className="text-sm font-bold text-tealguard">Correct answers</p>
               <p className="text-3xl font-black text-ink">{score}</p>
             </div>
           </div>
           <p className="mt-4 text-sm leading-6 text-slate-600">
-            Use this simulator during a portfolio demo to show interactive cybersecurity education.
+            Counts every correct answer in this browser, including repeated scenarios. Reset score starts again from 0.
           </p>
           <button
             type="button"
