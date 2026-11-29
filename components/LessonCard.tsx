@@ -7,6 +7,11 @@ interface LessonCardProps {
   onOpen: () => void;
 }
 
+/** Lets the lessons page return focus to this card's button. */
+export function lessonOpenButtonId(lessonId: string) {
+  return `lesson-open-${lessonId}`;
+}
+
 export function LessonCard({ lesson, completed, onOpen }: LessonCardProps) {
   return (
     <article className="rounded-3xl border border-teal-100 bg-white p-6 shadow-soft">
@@ -21,6 +26,7 @@ export function LessonCard({ lesson, completed, onOpen }: LessonCardProps) {
         </div>
       </div>
       <button
+        id={lessonOpenButtonId(lesson.id)}
         type="button"
         onClick={onOpen}
         className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-ink px-5 py-3 font-bold text-white transition hover:bg-ocean focus:outline-hidden focus:ring-4 focus:ring-teal-200"
