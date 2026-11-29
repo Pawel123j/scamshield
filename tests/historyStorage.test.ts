@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { formatDateTime } from "@/lib/date";
 
 import { readAnalysisHistory, saveAnalysisHistory, setLocalStorageItem, storageKeys } from "@/lib/localStorage";
+import { analyzeMessage } from "@/lib/scamAnalyzer";
 
 /** Minimalny localStorage — testy chodzą w środowisku node, bez przeglądarki. */
 function installFakeStorage() {
@@ -204,6 +205,35 @@ describe("readAnalysisHistory — scoringBreakdown z niezaufanego źródła", ()
 });
 
 describe("saveAnalysisHistory", () => {
+  it("does not write a full card number or PESEL to localStorage (originalText included)", () => {
+    // REGRESJA: preview i matchedKeywords były maskowane, ale `originalText`
+    // trafiał do localStorage w całości. Nigdzie nie jest wyświetlany, więc
+    // maskowanie go niczego w widoku nie zmienia.
+    const result = analyzeMessage("SMS", "Podaj kartę 4111 1111 1111 1234 i PESEL 00000000000, hasło Haslo-Demo-123");
+
+    saveAnalysisHistory([result]);
+    const raw = store.get(storageKeys.analysisHistory)!;
+
+    expect(raw).not.toContain("4111 1111 1111");
+    expect(raw).not.toContain("00000000000");
+    const [saved] = JSON.parse(raw);
+    expect(saved.originalText).toBe("Podaj kartę **** **** **** 1234 i PESEL **** **** 0000, hasło Haslo-Demo-123");
+    // The analysis itself (score, signals) is not touched by masking.
+    expect(saved.score).toBe(result.score);
+    expect(saved.indicators.map((indicator: { id: string }) => indicator.id)).toEqual(result.indicators.map((indicator) => indicator.id));
+  });
+
+  it("masks originalText of records saved by older versions when they are read", () => {
+    seed([{ id: "old", createdAt: "2026-05-16T12:00:00.000Z", messageType: "SMS", score: 55, originalText: "Karta 4111 1111 1111 1234" }]);
+    expect(readAnalysisHistory()[0].originalText).toBe("Karta **** **** **** 1234");
+  });
+
+  it("keeps text without long numbers unchanged", () => {
+    const result = analyzeMessage("SMS", "Spotkanie jutro w bibliotece, tel. 600 700 800.");
+    saveAnalysisHistory([result]);
+    expect(JSON.parse(store.get(storageKeys.analysisHistory)!)[0].originalText).toBe("Spotkanie jutro w bibliotece, tel. 600 700 800.");
+  });
+
   it("przycina historię do 75 pozycji", () => {
     const entries = Array.from({ length: 120 }, (_, index) => ({
       id: `id-${index}`,
