@@ -13,6 +13,20 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
     setHasLoaded(true);
   }, [key]);
 
+  // Another tab of the same browser changed this key. Without this, a tab with
+  // an old copy writes it back on its next change and undoes, for example, a
+  // deletion made elsewhere. Writing back the same value fires no new event.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === key || event.key === null) {
+        setValue(getLocalStorageItem<T>(key, initialRef.current));
+      }
+    };
+
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [key]);
+
   useEffect(() => {
     if (!hasLoaded) {
       return;
