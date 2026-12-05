@@ -1,6 +1,6 @@
 /* Generated during build; cache identity follows source and dependency changes. */
 const CACHE_PREFIX = "scamshield-";
-const CACHE_NAME = `${CACHE_PREFIX}0280515787315dbb`;
+const CACHE_NAME = `${CACHE_PREFIX}11761e31004e25bb`;
 const MAX_ENTRIES = 80;
 const OFFLINE_URL = "/offline.html";
 self.addEventListener("install", event => {
