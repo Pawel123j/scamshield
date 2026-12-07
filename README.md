@@ -44,7 +44,7 @@ npm run security:check
 npm run build
 ```
 
-The Vitest suite covers analysis, saved history normalization, and storage failures. The [dated synthetic evaluation](docs/RULE_EVALUATION.md) includes a baseline, raw results and four remaining mismatches; its 26/30 expected bands are not a real-world accuracy claim. Playwright exercises the actual production build: quota-error retry, 75-result retention across navigation/reload, cache cleanup, current online HTML and the offline fallback. Chromium runs with its sandbox enabled.
+The Vitest suite covers analysis, saved history normalization, and storage failures. The [dated synthetic evaluation](docs/RULE_EVALUATION.md) includes a baseline, raw results and four remaining mismatches; its 26/30 expected bands are not a real-world accuracy claim. A separate [held-out set of 100 new synthetic messages](docs/HOLDOUT_EVALUATION.md) (labels fixed before the run) shows 27/50 scams missed and 6/50 ordinary messages flagged as medium (`npm run evaluate:holdout`). Playwright exercises the actual production build: quota-error retry, 75-result retention across navigation/reload, cache cleanup, current online HTML and the offline fallback. Chromium runs with its sandbox enabled.
 
 ```bash
 python -m venv .venv-e2e
