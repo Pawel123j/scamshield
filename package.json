@@ -14,7 +14,8 @@
     "postinstall": "patch-package --error-on-fail",
     "security:check": "node scripts/security-gate.mjs",
     "prebuild": "node scripts/generate-sw.mjs",
-    "evaluate:rules": "node scripts/evaluate-rules.mjs"
+    "evaluate:rules": "node scripts/evaluate-rules.mjs",
+    "evaluate:holdout": "node scripts/evaluate-holdout.mjs"
   },
   "dependencies": {
     "jspdf": "^4.2.1",
