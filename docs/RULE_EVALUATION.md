@@ -40,3 +40,6 @@ Credential signals are reduced only when the **entire message** consists of narr
 - Other negations, inflections, multi-clause instructions, languages and misleading URLs remain unvalidated. A common protective sentence cannot certify the surrounding message.
 
 A next evaluation should use an independently labeled, consented/anonymized dataset with a frozen test split, error categories, and separate false-positive/false-negative analysis before making any effectiveness claim. Users should verify unexpected requests through an independently found official channel regardless of score.
+
+
+Follow-up: [held-out evaluation 2026-12-07](HOLDOUT_EVALUATION.md) — 100 new synthetic messages labeled before the run.
