@@ -49,6 +49,52 @@ def test_scamshield_local_analysis_history_and_storage_retry():
         assert not errors, errors
 
 
+def test_analyzer_keeps_inert_message_local_and_renders_history_as_text():
+    marker = "quietnote"
+    message = f"<em>{marker}</em> https://note.invalid/{marker}"
+    blocked = []
+
+    with application("scamshield", SERVER, REPO, URL) as url, browser() as b:
+        # Keep requests visible to routing. The offline test covers the PWA separately.
+        context = b.new_context(service_workers="block")
+
+        def allow_local_assets(route):
+            request = route.request
+            if (
+                not request.url.startswith(url + "/")
+                or request.method not in {"GET", "HEAD"}
+                or marker in request.url
+                or any(marker in value for value in request.headers.values())
+                or request.post_data_buffer
+            ):
+                blocked.append(request.resource_type)
+                route.abort()
+                return
+            route.continue_()
+
+        context.route("**/*", allow_local_assets)
+        page = context.new_page()
+        response = page.goto(url + "/analyze")
+        assert response is not None and response.ok
+        headers = response.headers
+        policy = {item.strip() for item in headers["content-security-policy"].split(";")}
+        assert {"base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+                "object-src 'none'", "connect-src 'self'"} <= policy
+        assert "'unsafe-eval'" not in headers["content-security-policy"]
+        assert headers["x-dns-prefetch-control"] == "off"
+        assert headers["referrer-policy"] == "no-referrer"
+
+        page.get_by_label("Treść wiadomości", exact=True).fill(message)
+        page.get_by_role("button", name="Sprawdź wiadomość", exact=True).click()
+        expect(page.locator('[aria-label="Wynik analizy"]')).to_be_focused()
+        expect(page).to_have_url(url + "/analyze")
+        page.goto(url + "/history")
+        expect(page.get_by_role("cell", name=message, exact=True)).to_be_visible()
+        expect(page.locator('a[href*="note.invalid"]')).to_have_count(0)
+        assert not blocked
+        context.close()
+
+
 def test_pwa_removes_old_cache_uses_current_html_and_falls_back_offline():
     with application('scamshield', SERVER, REPO, URL) as url, browser() as b:
         context = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='allow')

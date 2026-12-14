@@ -1,10 +1,7 @@
 /**
- * Nagłówki bezpieczeństwa dla każdego środowiska (Vercel, Docker, `next start`) — SCAM-02.
- *
- * CSP bez nonce: Next.js wstrzykuje inline'owe skrypty hydratacji, więc `script-src`
- * dopuszcza 'unsafe-inline'. Polityka nadal blokuje skrypty z obcych domen, osadzanie
- * strony w ramkach, wtyczki (`object-src`), podmianę `<base>`, wysyłanie formularzy i
- * połączenia (`connect-src`) poza własną domenę. 'unsafe-eval' tylko w trybie dev (HMR).
+ * The analyzer processes text in the browser. It never needs a form navigation
+ * or a document base override. Next.js hydration still uses inline scripts.
+ * Only development builds allow eval and WebSockets for hot reload.
  */
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -18,8 +15,8 @@ const contentSecurityPolicy = [
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
   "frame-ancestors 'none'",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
@@ -27,6 +24,7 @@ const contentSecurityPolicy = [
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-DNS-Prefetch-Control", value: "off" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "no-referrer" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
