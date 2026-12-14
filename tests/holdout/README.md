@@ -31,3 +31,28 @@ npm ci
 npm run evaluate:holdout                # prints the summary
 npm run evaluate:holdout -- out.json    # also writes the full per-message report
 ```
+
+---
+
+# Second held-out set — 2026-12-14
+
+The 2026-12-07 set above was **spent** by the rule changes in `finish/scamshield-rules`
+(its errors were used as a development signal). `holdout-2026-12-14.json` replaces it as the
+held-out check for those changes.
+
+- 60 **new, hand-written, synthetic** Polish messages: 30 `scam`, 30 `legit`, all eight
+  message types. No 40-character fragment is shared with the 2026-12-07 set, the 30
+  development cases, `data/examples.ts`, `data/scams.ts` or `data/scenarios.ts`.
+- All names, numbers, links and domains are invented. No real messages or personal data.
+- Written and committed **before** any rule change on this branch and before running the
+  analyzer on them. The commit that adds this file contains no results.
+- Same decision rule as above (missed scam = `scam` scored `low`; false alarm = `legit`
+  scored `medium`/`high`; strict agreement reported separately).
+- Caveat: the same author wrote this set and the new rules, so the author knew which scam
+  families exist. That is weaker than an independently written set; treat the result as a
+  smoke check of generalisation, not a detection rate.
+
+```bash
+npm run evaluate:holdout -- out.json                                   # 2026-12-07 set
+SCAM_HOLDOUT_FILE=holdout-2026-12-14.json npm run evaluate:holdout -- out.json
+```
