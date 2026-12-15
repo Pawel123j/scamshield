@@ -43,3 +43,5 @@ A next evaluation should use an independently labeled, consented/anonymized data
 
 
 Follow-up: [held-out evaluation 2026-12-07](HOLDOUT_EVALUATION.md) — 100 new synthetic messages labeled before the run.
+
+Follow-up 2026-12-14: after the rule extension in [RULES.md](RULES.md) the same 30 development cases give **28/30** expected bands ([raw](evaluation-after-2026-12-14.json)); `indirect-request` and `legitimate-delivery` now match, `obfuscated-request` (8/low) and `quoted-example` (91/high) remain known mismatches. All 26 regression cases still pass. New ordinary, suspicious and borderline cases live in `tests/rule-cases.json`.

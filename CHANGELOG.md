@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Extended the local rule set to 34 rules (SMS-code relay, „safe account” transfers, cash handover, fake authorities, advance fees, payout lures, invoice account changes, look-alike domains, risky files, callback numbers and more); see docs/RULES.md
+- Plain parcel notices no longer trigger the delivery context; warning sentences no longer trigger money/authority rules
+- Every flagged result states that the rules do not guarantee detection
+- Added synthetic ordinary, suspicious and borderline rule cases with signal checks, four new sample messages and a second held-out set (60 messages)
+
 ## 1.2.0
 
 - Added PWA manifest, icons and service worker registration

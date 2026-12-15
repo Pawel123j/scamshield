@@ -28,7 +28,9 @@ This screenshot is captured from the production build in Chromium at 390 × 844.
 
 ## What the demo does
 
-- Scores a message with a transparent, local rule set and explains the matched indicators.
+- Scores a message with a transparent, local rule set of 34 rules plus a formatting check ([list and explanations](docs/RULES.md)): links and look-alike domains, delivery fees, BLIK and SMS-code requests, credential requests, „safe account” transfers, cash handover, fake police/bank/office callers, advance fees, payout lures, invoice account changes, remote access, secrecy, urgency and threats.
+- Explains every result: each matched rule is shown with its explanation, the words that matched and its points, plus the context and combination points that make up the score. Every flagged result also says that the rules do not guarantee detection.
+- Ships 10 synthetic sample messages on `/analyze` (ordinary and suspicious).
 - Stores up to 75 analysis results in browser `localStorage`. When storage is blocked or full, the result stays usable in the current tab and the page offers a retry.
 - Registers a service worker in production. Navigation uses the network and falls back to a Polish offline page; the cache contains that fallback plus bounded Next.js static assets, never application HTML. Cache names follow the current app source, old versions are removed during activation, and the user sees a refresh prompt when an update takes control.
 - Keeps the analyzer, result, sample messages, and history in Polish. Some secondary educational pages in the wider demo still contain English copy.
@@ -44,7 +46,16 @@ npm run security:check
 npm run build
 ```
 
-The Vitest suite covers analysis, saved history normalization, and storage failures. The [dated synthetic evaluation](docs/RULE_EVALUATION.md) includes a baseline, raw results and four remaining mismatches; its 26/30 expected bands are not a real-world accuracy claim. A separate [held-out set of 100 new synthetic messages](docs/HOLDOUT_EVALUATION.md) (labels fixed before the run) shows 27/50 scams missed and 6/50 ordinary messages flagged as medium (`npm run evaluate:holdout`). Playwright exercises the actual production build: quota-error retry, 75-result retention across navigation/reload, cache cleanup, current online HTML and the offline fallback. Chromium runs with its sandbox enabled.
+The Vitest suite covers analysis, saved history normalization, and storage failures. `tests/rule-cases.json` holds synthetic ordinary, suspicious and borderline messages; `tests/ruleCases.test.ts` checks each one's risk band, the signals it must (or must not) show, and that the explanation lists matched words, points and the disclaimer. The [dated synthetic evaluation](docs/RULE_EVALUATION.md) gives 28/30 expected bands on the development set; that is not a real-world accuracy claim.
+
+Held-out checks ([details](docs/HOLDOUT_EVALUATION.md)), labels fixed before each run:
+
+| Set | Rules | Missed scams | False alarms |
+| --- | --- | --- | --- |
+| 100 messages, 2026-12-07 | before the 2026-12-14 rule update | 27/50 | 6/50 |
+| 60 new messages, 2026-12-14 | after the update, run once | 0/30 | 1/30 |
+
+The 2026-12-07 set was used to develop the update, so it no longer counts as held out. The 2026-12-14 set was written by the same author as the rules: treat it as a smoke check, not a detection rate. Reproduce with `SCAM_HOLDOUT_FILE=holdout-2026-12-14.json npm run evaluate:holdout`. Playwright exercises the actual production build: quota-error retry, 75-result retention across navigation/reload, cache cleanup, current online HTML and the offline fallback. Chromium runs with its sandbox enabled.
 
 ```bash
 python -m venv .venv-e2e
@@ -69,4 +80,4 @@ The braces parser patch stays installed and is verified on every `npm run securi
 
 ## Limits
 
-The score is a heuristic aid, not a probability or a guarantee of safety. The rule set has not been measured against a representative labeled Polish and English corpus. Do not paste passwords, full card numbers, PESEL, or banking credentials. Browser history is local and unencrypted; clear it on shared devices.
+**The rules do not guarantee that a scam will be detected.** They match the wording of known Polish scam patterns: a new scheme, unusual wording, typos or spaced-out letters can score low, and an ordinary message (for example a real cash-on-delivery notice or card-block notice) can score medium. Quoted scam examples in lessons score as real requests. The score is a heuristic aid, not a probability or a guarantee of safety. The rule set has not been measured against a representative labeled Polish and English corpus. Do not paste passwords, full card numbers, PESEL, or banking credentials. Browser history is local and unencrypted; clear it on shared devices.
